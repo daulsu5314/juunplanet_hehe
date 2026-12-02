@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>주은아 생일축하해</title>
+<meta name="description" content="PLANET #1203 · 쭈일리언 외계행성 탐사">
+<meta property="og:title" content="PLANET #1203 · 쭈일리언 외계행성 탐사">
+<meta property="og:description" content="쭈콩호와 교신을 연결해 주세요">
+<meta name="theme-color" content="#2a1660">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Bebas+Neue&family=Nanum+Gothic+Coding:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="calm">
+<div id="app">
+
+  <!-- ============ 0. 생카 첫 화면 (평소 모습) ============ -->
+  <section id="planet" class="scene on">
+    <div class="stars" id="stars"></div>
+    <button class="snd" id="snd" aria-label="소리">
+      <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path class="w1" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="w2" d="M19 5a10 10 0 0 1 0 14"/></svg>
+    </button>
+    <div class="ufo-wrap"><img class="ufo" id="ufo" src="assets/juilien.png" alt="쭈일리언"></div>
+    <div class="bubble" id="bubble"><span class="bt" id="bubbleT">📡 화면을 톡 눌러서<br>쭈콩호와 교신을 연결해 주세요</span></div>
+    <div class="ticket" id="ticket"><div class="tk-h"><span>TICKET IN</span><i class="tk-dot" id="tkDot"></i></div><div class="tk-slot"><b id="tkFill"></b></div></div>
+    <form class="crew" id="crew" autocomplete="off">
+      <label>탐사대원 이름</label>
+      <input id="crewName" maxlength="10" placeholder="이름을 정해 주세요">
+    </form>
+    <button class="pbtn" id="pbtn">📡 교신 연결하기</button>
+  </section>
+
+  <!-- ============ 1. 장악 (터미널) ============ -->
+  <section id="term" class="scene">
+    <div class="hud"><span id="hudLv"></span><span id="hudTime"></span><button id="muteBtn" class="hud-btn" aria-label="소리">♪</button></div>
+    <div id="log" class="log"></div>
+    <div id="wins"></div>
+    <div id="choices" class="choices"></div>
+  </section>
+
+  <!-- ============ 2. VOID와 대화 ============ -->
+  <section id="void" class="scene"></section>
+
+  <!-- ============ 3. 탐험길 열림 ============ -->
+  <section id="end" class="scene"></section>
+
+  <div id="panel" class="panel"><div class="panel-in" id="panelIn"></div></div>
+  <div id="fx" class="fx"></div>
+  <div id="scan" class="scan"></div>
+  <div id="toast" class="toast"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/sfx.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/breach.js"></script>
+<script src="js/void.js"></script>
+<script src="js/end.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

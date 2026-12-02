@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VOID 1203 · 관리자</title>
+<meta name="robots" content="noindex">
+<style>
+  body{margin:0;background:#050806;color:#cfe;font:14px/1.5 system-ui,'Apple SD Gothic Neo',sans-serif}
+  header{padding:14px 16px;border-bottom:1px solid #143;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  header b{color:#00ff6a;letter-spacing:.1em;margin-right:auto}
+  .tabs button,.btn{background:#0b1a10;border:1px solid #1f5;color:#9fc;padding:7px 12px;border-radius:4px;cursor:pointer}
+  .tabs button.on{background:#00ff6a;color:#000}
+  .btn.del{border-color:#f35;color:#f8a}
+  main{padding:16px;max-width:980px;margin:0 auto}
+  .login{max-width:340px;margin:18vh auto;text-align:center}
+  input{background:#000;border:1px solid #1f5;color:#cfe;padding:10px;border-radius:4px;width:100%;box-sizing:border-box;margin:8px 0}
+  table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #132;padding:8px;text-align:left;vertical-align:top}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+  .card{background:#0a120d;border:1px solid #143;border-radius:6px;overflow:hidden}
+  .card img{width:100%;height:140px;object-fit:cover;display:block;background:#000}
+  .card div{padding:8px;font-size:12px}
+  .muted{color:#6a8}
+  .warn{background:#2a1500;border:1px solid #a60;padding:10px;border-radius:6px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script>
+<script>
+(function(){
+  const C = window.CONFIG, root = document.getElementById('root');
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  if (!C.SUPABASE_URL || !C.SUPABASE_ANON_KEY || !window.supabase) { root.innerHTML = '<main><div class="warn">config.js 에 Supabase 주소와 키를 넣어야 관리자 페이지를 쓸 수 있어요. (지금은 데모 모드)</div></main>'; return; }
+  const sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY);
+  let KEY = sessionStorage.getItem('ov_admin') || '';
+  let tab = 'msg';
+  async function login() {
+    root.innerHTML = '<div class="login"><h2 style="color:#00ff6a">관리자</h2><input id="k" type="password" placeholder="관리자 비밀번호"><button class="btn" id="go">들어가기</button><p class="muted" id="m"></p></div>';
+    const go = async () => { const k = document.getElementById('k').value; const { data } = await sb.rpc('admin_check', { p_key: k }); if (data) { KEY = k; sessionStorage.setItem('ov_admin', k); render(); } else document.getElementById('m').textContent = '비밀번호가 달라요'; };
+    document.getElementById('go').onclick = go; document.getElementById('k').onkeydown = e => { if (e.key === 'Enter') go(); };
+  }
+  function shell(inner) {
+    const T = [['msg','주은이에게 남긴 말'],['rank','랭킹']];
+    root.innerHTML = `<header><b>VOID 1203 · ADMIN</b><span class="tabs">${T.map(([k,v])=>`<button data-t="${k}" class="${k===tab?'on':''}">${v}</button>`).join(' ')}</span><button class="btn" id="out">로그아웃</button></header><main>${inner}</main>`;
+    root.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
+    document.getElementById('out').onclick = () => { sessionStorage.removeItem('ov_admin'); KEY=''; login(); };
+  }
+  async function render() {
+    if (!KEY) return login();
+    shell('<p class="muted">불러오는 중…</p>');
+    const main = root.querySelector('main');
+    try {
+      if (false) {
+      } else if (tab === 'msg') {
+        const { data, error } = await sb.rpc('admin_messages', { p_key: KEY }); if (error) throw error;
+        main.innerHTML = `<p class="muted">VOID에게 남긴 '주은이에게 전할 말' ${data.length}개 <button class="btn" id="csv">CSV로 복사</button> <button class="btn" id="json">생카용 JSON 저장</button></p><table><tr><th>닉네임</th><th>남긴 말</th><th>시각</th><th></th></tr>${data.map(m => `<tr><td>${esc(m.name)}</td><td>${esc(m.msg)}</td><td class="muted">${new Date(m.at).toLocaleString('ko-KR')}</td><td><button class="btn del" data-del="${m.id}">삭제</button></td></tr>`).join('')}</table>`;
+        document.getElementById('json').onclick = () => {
+          const out = data.slice().reverse().map(m => ({ name: m.name, msg: m.msg, at: m.at }));
+          const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'void1203_messages.json'; document.body.appendChild(a); a.click(); a.remove();
+        };
+        document.getElementById('csv').onclick = async () => { const csv = 'name,msg,at\n' + data.map(m => [m.name, m.msg, m.at].map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n'); try { await navigator.clipboard.writeText(csv); alert('복사했어요'); } catch (e) { prompt('복사하세요', csv); } };
+        main.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { if (!confirm('삭제할까요?')) return; await sb.rpc('admin_delete_message', { p_key: KEY, p_id: +b.dataset.del }); render(); });
+      } else if (tab === 'rank') {
+        const { data, error } = await sb.rpc('admin_clears', { p_key: KEY }); if (error) throw error;
+        const f = ms => (ms / 1000).toFixed(1) + '초';
+        main.innerHTML = `<p class="muted">클리어 기록 ${data.length}개 · 말도 안 되게 빠른 기록은 삭제하세요</p><table><tr><th>#</th><th>닉네임</th><th>기록</th><th>시각</th><th></th></tr>${data.map((c, i) => `<tr><td>${i + 1}</td><td>${esc(c.name)}</td><td>${f(c.ms)}</td><td class="muted">${new Date(c.at).toLocaleString('ko-KR')}</td><td><button class="btn del" data-del="${esc(c.owner)}">삭제</button></td></tr>`).join('')}</table>`;
+        main.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { if (!confirm('삭제할까요?')) return; await sb.rpc('admin_delete_clear', { p_key: KEY, p_owner: b.dataset.del }); render(); });
+      }
+    } catch (e) { main.innerHTML = `<div class="warn">${esc(e.message || e)}</div>`; if (String(e.message).includes('NO')) { sessionStorage.removeItem('ov_admin'); KEY = ''; } }
+  }
+  render();
+})();
+</script>
+</body>
+</html>
